@@ -13,7 +13,7 @@ for Windows and CurseForge.
 
 | Area | Change |
 |---|---|
-| Actions | 13 Minecraft actions in `lib/action_catalog.php`, all on in `config/config.example.php` `allowed_actions`. Up to 16 offered, 4 per reply. |
+| Actions | Minecraft actions in `lib/action_catalog.php`, all on in `config/config.example.php` `allowed_actions`, including the MCA villager actions `wander`, `go_home` and `mca_chore` (mod 0.6.3). Up to 24 offered, 4 per reply. |
 | Action arguments | `[ACTION:name: argument]` becomes `args.value` ([PROTOCOL.md](PROTOCOL.md#a-trade-of-immersion-extension-minecraft)). |
 | Events | Extra event.php types: `entity_died`, `npc_hurt`, `player_hurt`, `villager_spoke`, `relationship`, `action_result`, `world_note`. Recent log-only events go into the prompt. |
 | Bios | `npc_bio.php` stores game-generated bios (companions and MCA villagers: personality, profession, family). Migration `008_game_bios` adds `ex_npc_bios.source`. The game never overwrites a bio saved on the dashboard. |

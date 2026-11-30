@@ -78,6 +78,15 @@ final class ActionCatalog
             'target' => self::TARGET_REQUEST_NPC, 'arg' => self::ARG_REQUIRED, 'arg_hint' => 'the item name, optionally a comma and how (right_click, sneak, key V)'],
         'stop_job' => ['when' => 'only when you agree to stop the job you are doing',
             'target' => self::TARGET_REQUEST_NPC, 'arg' => self::ARG_NONE],
+        // MCA villager actions (A Trade of Immersion 0.6.3): offered only in villager (v-...) turns, where the mod
+        // runs them through MCA Reborn's own interaction commands. Villager turns also reuse follow_player,
+        // hold_position, mount, dismount, farm, chop and stop_job.
+        'wander' => ['when' => 'only when you stop following or waiting and go back to your own day',
+            'target' => self::TARGET_REQUEST_NPC, 'arg' => self::ARG_NONE],
+        'go_home' => ['when' => 'only when you decide to go home now',
+            'target' => self::TARGET_REQUEST_NPC, 'arg' => self::ARG_NONE],
+        'mca_chore' => ['when' => 'only when you agree to do a chore for the player (family or hired villagers only)',
+            'target' => self::TARGET_REQUEST_NPC, 'arg' => self::ARG_REQUIRED, 'arg_hint' => 'harvesting, chopping, hunting or fishing'],
     ];
 
     // Actions registered by enabled plugins for this request. They never replace a built-in name.

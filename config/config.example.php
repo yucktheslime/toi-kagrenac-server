@@ -55,7 +55,10 @@ return [
     // forbid that action. All act on the request's npc.id.
     'allowed_actions' => ['follow_player', 'hold_position', 'attack_hostile', 'attack_target', 'go_to', 'mount',
         'dismount', 'equip', 'use_item', 'give_item', 'pick_up', 'inspect_item', 'talk_to_villager',
-        'farm', 'chop', 'mine', 'dig', 'fetch', 'travel', 'learn_item', 'use_ability', 'stop_job'],
+        'farm', 'chop', 'mine', 'dig', 'fetch', 'travel', 'learn_item', 'use_ability', 'stop_job',
+        // MCA villager actions (mod 0.6.3; villager turns only). Without them villagers can still follow, stay,
+        // ride, farm, chop and stop working through the names above.
+        'wander', 'go_home', 'mca_chore'],
 
     // OPTIONAL VOICE. Off by default. The game always gets text first. Start the matching
     // DwemerDistro service from the launcher, then set 'enabled' => true (or use the Voice page).
