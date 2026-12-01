@@ -118,13 +118,17 @@ function event_log(\PgSql\Connection $db, array $config, array $event): ?int
 // A Trade of Immersion: the newest log-only game events (kind game_event) of this session that
 // concern this NPC or no NPC, from the last 30 minutes, oldest first. Untrusted game text,
 // cleaned and capped; a failed query gives none rather than failing the turn.
+// Each row also carries speaker_id (the game's context speaker_id, null for older games) so the caller
+// can drop the NPC's own spoken lines (filter_recent_events() in lib/repeat_guard.php). $limit is the
+// number of rows read; callers read more than they show, since filtering drops some.
 function recent_game_events(\PgSql\Connection $db, string $sessionId, string $npcId, int $limit): array
 {
     if ($limit <= 0) {
         return [];
     }
     $result = db_try($db,
-        "SELECT event_type, player_text, floor(extract(epoch FROM now() - created_at) / 60)::int AS minutes_ago
+        "SELECT event_type, player_text, context->>'speaker_id' AS speaker_id,
+                floor(extract(epoch FROM now() - created_at) / 60)::int AS minutes_ago
          FROM ex_events WHERE session_id = $1 AND kind = 'game_event' AND status = 'complete'
            AND (npc_id IS NULL OR npc_id = $2) AND created_at > now() - interval '30 minutes'
          ORDER BY id DESC LIMIT $3", [$sessionId, $npcId, $limit]);
@@ -134,7 +138,7 @@ function recent_game_events(\PgSql\Connection $db, string $sessionId, string $np
     $events = [];
     while (($row = pg_fetch_assoc($result)) !== false) {
         $events[] = ['type' => (string)$row['event_type'], 'text' => mb_substr(clean_line((string)$row['player_text']), 0, 300),
-            'minutes_ago' => (int)$row['minutes_ago']];
+            'minutes_ago' => (int)$row['minutes_ago'], 'speaker_id' => $row['speaker_id'] === null ? null : (string)$row['speaker_id']];
     }
     return array_reverse($events);
 }

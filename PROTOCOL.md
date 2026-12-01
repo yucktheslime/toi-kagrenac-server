@@ -391,7 +391,9 @@ template actions when `health.php` lacks these capabilities.
 | `minecraft_events` | Extra `event.php` types, see below. |
 | `bio_sync` | `POST npc_bio.php`. |
 | `npc_voices` | Per-NPC voice profiles: `POST npc_voice.php`; `speak.php` accepts `npc_name` and may answer `X-Voice-Pitch`. |
-| `recent_events` | `turn.php` adds the session's recent log-only game events (`recent_events_limit`, default 6, max 12, last 30 minutes, this NPC or no NPC) to the prompt. |
+| `recent_events` | `turn.php` adds the session's recent log-only game events (`recent_events_limit`, default 6, max 12, last 30 minutes, this NPC or no NPC) to the prompt. Since 0.3.9-toi it leaves out the NPC's own spoken lines (event `context.speaker_id` equal to the NPC id, or a `villager_spoke` text starting with the NPC's name) and events that only repeat a line of its history, and keeps at most `recent_spoken_events_limit` (default 3) other speakers' lines. |
+| `spoken_event_scoping` | The scoping above (0.3.9-toi). Games should send `context.speaker_id` (the speaking NPC's id) with `villager_spoke` events. |
+| `repeat_guard` | (0.3.9-toi) When a reply is the same or nearly the same as the NPC's last reply, `turn.php` asks the model once more with a note on the player's line (not saved). Config `repeat_guard` (default true); never in `mock` mode. |
 
 ### Action arguments
 

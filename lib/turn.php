@@ -11,6 +11,7 @@ require_once __DIR__ . '/action_catalog.php';
 require_once __DIR__ . '/dialogue_history.php';
 require_once __DIR__ . '/knowledge.php';
 require_once __DIR__ . '/events.php';
+require_once __DIR__ . '/repeat_guard.php';
 require_once __DIR__ . '/profiles.php';
 require_once __DIR__ . '/embeddings.php';
 require_once __DIR__ . '/txt2vec.php';
@@ -195,8 +196,11 @@ function run_turn(array $config, float $started, string $requestId, string $sess
     // gifts, villager talk) so the NPC knows what just happened around it. Quoted data like the rest.
     // With a query vector and a memory lookup allowed, relevant older events can replace the
     // newest-only list; recent events fill any remaining places.
+    // 0.3.9-toi: an NPC's own spoken lines (villager_spoke) are already in its history, so they are left out,
+    // as are events that only repeat a history line; other speakers' lines are capped (recent_spoken_events_limit).
     $recentLimit = max(0, min(12, (int)($config['recent_events_limit'] ?? 6)));
-    $knowledge['recent_events'] = recent_game_events($db, $sessionId, $npcId, $recentLimit);
+    $spokenLimit = max(0, min(12, (int)($config['recent_spoken_events_limit'] ?? RECENT_SPOKEN_EVENTS_DEFAULT)));
+    $knowledge['recent_events'] = recent_game_events($db, $sessionId, $npcId, min(36, $recentLimit * 3));
     if ($embedding === 'ok' && $vector !== null && $minimeResult['recall'] !== false
         && $embeddingSettings !== null && $recentLimit > 0) {
         $semanticEvents = memory_vector_search_events($db, $sessionId, $npcId, $vector,
@@ -212,9 +216,11 @@ function run_turn(array $config, float $started, string $requestId, string $sess
                     $seen[] = $event['text'];
                 }
             }
-            $knowledge['recent_events'] = array_slice($semanticEvents, 0, $recentLimit);
+            $knowledge['recent_events'] = $semanticEvents;
         }
     }
+    $knowledge['recent_events'] = filter_recent_events($knowledge['recent_events'], $npcId, (string)$turn['npc_name'],
+        $history, $spokenLimit, $recentLimit);
     if ($minimeResult['action'] !== null) {
         $knowledge['action_hint'] = $minimeResult['action'];
     }
@@ -250,6 +256,26 @@ function run_turn(array $config, float $started, string $requestId, string $sess
         fail(502, 'llm_unavailable', 'The language model did not answer.');
     }
     [$reply, $actions, $rejected] = extract_actions($raw, $allowedActions, $npcId);
+    // 7b. Repeat guard (0.3.9-toi): a reply that is the same or nearly the same as this NPC's last reply is
+    //     asked for once more, with a note on the player's line (for that call only, never saved). One retry at
+    //     most; if it fails or repeats again, the first reply stands and the game decides (repeat_guard in health).
+    $lastReply = last_npc_reply($history);
+    if (($config['repeat_guard'] ?? true) !== false && ($llm['mode'] ?? 'mock') !== 'mock'
+        && $lastReply !== null && replies_similar($reply, $lastReply)) {
+        $guard = 'still_repeated';
+        try {
+            $raw2 = generate_reply($llm, ['nudge' => repeat_nudge($lastReply)] + $turn, $history, $knowledge, $profile, $allowedActions);
+            [$reply2, $actions2, $rejected2] = extract_actions($raw2, $allowedActions, $npcId);
+            if (!replies_similar($reply2, $lastReply)) {
+                [$reply, $actions, $rejected, $raw] = [$reply2, $actions2, $rejected2, $raw2];
+                $guard = 'retried';
+            }
+        } catch (Throwable $error) {
+            app_log('repeat guard retry failed: ' . $error->getMessage());
+            $guard = 'retry_failed';
+        }
+        $event['retrieval']['repeat_guard'] = $guard;
+    }
     $event['reply'] = $reply;
     $event['actions'] = array_column($actions, 'name');
     $event['rejected_actions'] = $rejected;

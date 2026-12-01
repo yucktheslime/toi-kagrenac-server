@@ -23,7 +23,10 @@ const SERVER_CAPABILITIES = ['turn', 'cancel', 'result', 'game_event', 'action_t
     // A Trade of Immersion additions (ports/minecraft/README.md): up to 16 offered actions with
     // one-argument tags, the extra event types, game-pushed bios (npc_bio.php), recent events in turns.
     'minecraft_actions', 'action_args', 'minecraft_events', 'bio_sync', 'recent_events',
-    'minime', 'txt2vec', 'plugins', 'npc_voices'];
+    'minime', 'txt2vec', 'plugins', 'npc_voices',
+    // 0.3.9-toi: turns retry once when a reply repeats the NPC's last one, and recent events leave out the
+    // NPC's own spoken lines (game context speaker_id) and lines already in its history.
+    'repeat_guard', 'spoken_event_scoping'];
 
 // The request id of this HTTP request, once known: the caller's validated request_id or one
 // made by trace_start(). It is added to JSON replies, the X-Request-Id header and error log lines.

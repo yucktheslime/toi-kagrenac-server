@@ -6,6 +6,7 @@
 // The known actions' hints and target rules come from ActionCatalog (lib/action_catalog.php).
 
 require_once __DIR__ . '/action_catalog.php';
+require_once __DIR__ . '/repeat_guard.php';
 
 const MAX_REPLY_CHARS = 1000;
 // The protocol allows at most 4 distinct actions per reply.
@@ -151,6 +152,21 @@ function context_prompt(array $context): string
         . "<data>$data</data>";
 }
 
+// A Trade of Immersion (0.3.9-toi): how to answer. The last user message is what the NPC answers; earlier
+// lines and reference data (recent events) are background, and earlier replies are never repeated. A game may
+// send reply_max_words (a number, 5-150) in its context; only the number is used, never other context text.
+function reply_rules_prompt(array $context): string
+{
+    $rules = "Answer the latest user message directly: it is what was just said to you. Earlier messages and the "
+        . "reference data are only background. Never repeat one of your earlier replies, word for word or nearly; "
+        . "say something new that fits what was just said.\n";
+    $words = $context['reply_max_words'] ?? null;
+    if (is_string($words) && preg_match('/^\d{1,3}$/D', $words) && (int)$words >= 5 && (int)$words <= 150) {
+        $rules .= 'Use at most ' . (int)$words . " words, as plain spoken text on one line.\n";
+    }
+    return $rules;
+}
+
 // Tells the model which [ACTION:name] tags it may use: exactly the allowed names that
 // extract_actions() can match. A tag is only a request; the game decides and may refuse it.
 function actions_prompt(array $allowedActions): string
@@ -187,6 +203,7 @@ function openai_reply(array $llm, array $turn, array $history, array $knowledge,
         . ", talking to {$turn['player_name']}.\n"
         . $character
         . "Stay in character and answer in one or two short sentences.\n"
+        . reply_rules_prompt($turn['context'] ?? [])
         . context_prompt($turn['context']) . "\n"
         . knowledge_prompt($knowledge) . "\n"
         . actions_prompt($allowedActions);
@@ -201,7 +218,12 @@ function openai_reply(array $llm, array $turn, array $history, array $knowledge,
         $role = $row['role'] === 'npc' ? 'assistant' : 'user';
         $messages[] = ['role' => $role, 'content' => $row['text']];
     }
-    $messages[] = ['role' => 'user', 'content' => $turn['text']];
+    // The player's line is always the last message; a repeat-guard retry adds its note to it (this call only).
+    $last = $turn['text'];
+    if (isset($turn['nudge']) && is_string($turn['nudge']) && $turn['nudge'] !== '') {
+        $last .= "\n\n" . $turn['nudge'];
+    }
+    $messages[] = ['role' => 'user', 'content' => $last];
     return llm_chat($llm, $messages, max(16, min(1000, (int)($llm['max_tokens'] ?? 200))));
 }
 

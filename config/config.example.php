@@ -44,6 +44,11 @@ return [
     // events (deaths, damage, gifts, villager talk; last 30 minutes) each turn sees. 0-12.
     'game_name' => 'Minecraft',
     'recent_events_limit' => 6,
+    // Of those, at most this many may be other NPCs' spoken lines (villager_spoke). An NPC's own lines and
+    // lines already in its history are always left out (0.3.9-toi). 0-12.
+    'recent_spoken_events_limit' => 3,
+    // Ask the model once more when a reply repeats the NPC's last reply (0.3.9-toi). false turns it off.
+    'repeat_guard' => true,
 
     // Event log (Control Panel > Logs): how many finished turns, cancels and restores to keep,
     // newest first. 100-100000. Independent of history_limit and checkpoints.
