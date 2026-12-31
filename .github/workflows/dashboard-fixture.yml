@@ -28,7 +28,6 @@ jobs:
       PGPORT: '5432'
       PGUSER: fixture_admin
       PGPASSWORD: fixture_only_not_a_live_credential
-      TOI_DASHBOARD_SCREENSHOTS: '${{ runner.temp }}/dashboard-screenshots'
     steps:
       - uses: actions/checkout@v4
       - name: Prepare disposable PHP and PostgreSQL client
@@ -42,6 +41,8 @@ jobs:
           node tests/dashboard_selection_test.js
           php tests/npc_portraits_test.php
       - name: Test exact dashboard entry points using isolated data
+        env:
+          TOI_DASHBOARD_SCREENSHOTS: '${{ runner.temp }}/dashboard-screenshots'
         run: python3 tests/dashboard_ui_fixture.py
       - name: Collect actual fixture screenshots
         if: always()
