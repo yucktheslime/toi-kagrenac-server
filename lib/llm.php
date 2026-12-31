@@ -159,7 +159,7 @@ function reply_rules_prompt(array $context): string
 {
     $rules = "Answer the latest user message directly: it is what was just said to you. Earlier messages and the "
         . "reference data are only background. Never repeat one of your earlier replies, word for word or nearly; "
-        . "say something new that fits what was just said.\n";
+        . "say something new that fits what was just said. If the speaker changes topic, follow the new topic. If the latest message is unclear, ask a brief clarifying question instead of returning to an older answer.\n";
     $words = $context['reply_max_words'] ?? null;
     if (is_string($words) && preg_match('/^\d{1,3}$/D', $words) && (int)$words >= 5 && (int)$words <= 150) {
         $rules .= 'Use at most ' . (int)$words . " words, as plain spoken text on one line.\n";

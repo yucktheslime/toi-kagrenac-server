@@ -76,6 +76,12 @@ function npc_voice_tts(array $tts, ?array $row, bool $withVoice = true): array
     return $tts;
 }
 
+// Stable, subtle pitch offset (-6% to +6%) for automatic profiles, independent of voice choice.
+function npc_voice_auto_pitch(string $npcId): float
+{
+    return round(0.94 + (crc32($npcId . ':pitch') % 13) / 100, 2);
+}
+
 // Picks the speaker for an NPC from $pool: one no other NPC uses yet when there is one, chosen
 // by a hash of the NPC id so the same world gives the same answer; else a hashed pick among all.
 function npc_voice_pick(string $npcId, array $pool, array $used): ?string

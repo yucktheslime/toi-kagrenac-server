@@ -49,6 +49,12 @@ function make_zip(string $path, array $entries): void
 }
 
 // --- pure helpers ---
+check('automatic pitch stays stable and bounded', npc_voice_auto_pitch('v-123') === npc_voice_auto_pitch('v-123') && npc_voice_auto_pitch('v-123') >= 0.94 && npc_voice_auto_pitch('v-123') <= 1.06);
+$pitches = array_map(fn($i) => npc_voice_auto_pitch('v-' . $i), range(1, 40));
+check('automatic pitch differentiates NPCs', count(array_unique($pitches)) >= 8);
+check('stock speaker classification works without an explicit pool', SpeechService::hintCandidates([], 'male', ['alba', 'marius', 'javert', 'unknown'], []) === ['marius', 'javert']);
+check('unknown speakers not misclassified by sex', SpeechService::hintCandidates([], 'female', ['marius', 'unknown'], []) === []);
+
 $pool = ['alba', 'marius', 'javert', 'cosette'];
 $a = npc_voice_pick('c-1111', $pool, []);
 check('pick returns a speaker from the pool', in_array($a, $pool, true));

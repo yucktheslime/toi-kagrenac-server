@@ -53,6 +53,11 @@ final class SpeechService
         $this->npcId = (string)$npcId;
         $this->npcGender = $gender;
         $this->pitch = is_array($row) && $row['pitch'] !== null ? (float)$row['pitch'] : null;
+        // A small repeatable timbre variation for automatically assigned NPCs, never a random new voice each turn.
+        if ($this->pitch === null && $this->npcId !== '' && ($row === null || ($row['source'] ?? '') === 'auto')
+            && $this->voiceSource !== 'profile') {
+            $this->pitch = npc_voice_auto_pitch($this->npcId);
+        }
         return $this;
     }
 
@@ -232,7 +237,10 @@ final class SpeechService
         // speaker no other NPC uses yet (by gender when the names say so), stored as source 'auto'.
         if ($this->npcDb !== null && $this->npcId !== '' && $speakers !== [] && in_array($this->voiceSource, ['hint', 'config'], true)) {
             $pool = $this->hint !== [] ? self::hintCandidates($this->hint['listed'], $this->hint['name'], $speakers, $tts) : [];
-            $picked = npc_voice_auto_assign($this->npcDb, $this->npcId, $pool !== [] ? $pool : $speakers);
+            // Do not permanently assign an unclassified speaker to an explicitly sexed NPC.
+            // A missing pool falls back to the configured default for now, without overwriting identity.
+            $gendered = in_array($this->npcGender, ['female', 'male'], true);
+            $picked = npc_voice_auto_assign($this->npcDb, $this->npcId, $pool !== [] ? $pool : ($gendered ? [] : $speakers));
             if ($picked !== null) {
                 $this->voiceSource = 'auto';
                 return $picked;
@@ -337,7 +345,9 @@ final class SpeechService
         if ($hint === 'female' || $hint === 'male') {
             $female = fn(string $s) => preg_match('/(female|woman|girl|^f_)/i', $s) === 1;
             $male = fn(string $s) => !$female($s) && preg_match('/(male|man\b|^m_)/i', $s) === 1;
-            return array_values(array_filter($speakers, $hint === 'female' ? $female : $male));
+            $stock = $hint === 'female' ? ['alba', 'fantine', 'cosette', 'eponine', 'azelma'] : ['marius', 'javert', 'jean'];
+            $matches = $hint === 'female' ? $female : $male;
+            return array_values(array_filter($speakers, fn(string $speaker) => $matches($speaker) || in_array(strtolower($speaker), $stock, true)));
         }
         return $hint === 'neutral' ? array_values($speakers) : [];
     }
