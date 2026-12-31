@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/sensitive.php';
 // Shared helpers for the example server.
 // This file only defines functions, so requesting it over HTTP prints nothing.
 
@@ -52,7 +53,7 @@ function trace_start(mixed $given): string
 function app_log(string $message): void
 {
     $id = trace_id();
-    error_log('example-ai' . ($id !== null ? " [$id]" : '') . ': ' . $message);
+    error_log('example-ai' . ($id !== null ? ' [' . toi_redact($id) . ']' : '') . ': ' . toi_redact($message));
 }
 
 // The JSON reply body. A known request id is added unless the reply already names one.
@@ -145,6 +146,7 @@ function load_config(): array
         app_log('config is missing a real token');
         fail(500, 'server_not_configured', 'The server is not configured.');
     }
+    toi_configured_secrets($config);
     return $config;
 }
 
@@ -224,7 +226,7 @@ function require_text(mixed $value, string $field, int $max): string
     if ($text === '' || mb_strlen($text) > $max) {
         fail(400, 'bad_request', "$field must be 1-$max characters.");
     }
-    return $text;
+    return mb_substr(toi_redact($text), 0, $max);
 }
 
 function db_connect(array $config): \PgSql\Connection
@@ -378,6 +380,7 @@ function is_wav(string $bytes): bool
 // errors; the message names only the host, never the URL's path, query or any header.
 function http_post(string $url, array $headers, string|array $body, int $timeoutSeconds, int $maxBytes): array
 {
+    if (!toi_secure_service_url($url)) throw new RuntimeException('Remote service requires HTTPS or a trusted private endpoint');
     $received = '';
     $curl = curl_init($url);
     curl_setopt_array($curl, [
@@ -398,7 +401,7 @@ function http_post(string $url, array $headers, string|array $body, int $timeout
     $error = curl_error($curl);
     curl_close($curl);
     if ($ok === false) {
-        throw new RuntimeException('POST to ' . (parse_url($url, PHP_URL_HOST) ?: 'an invalid URL') . " failed: $error");
+        throw new RuntimeException('POST to ' . (parse_url($url, PHP_URL_HOST) ?: 'an invalid URL') . " failed");
     }
     return [$status, $received];
 }
@@ -407,6 +410,7 @@ function http_post(string $url, array $headers, string|array $body, int $timeout
 // errors; the message names only the host, never the URL's path, query or any header.
 function http_get(string $url, array $headers, int $timeoutSeconds, int $maxBytes): array
 {
+    if (!toi_secure_service_url($url)) throw new RuntimeException('Remote service requires HTTPS or a trusted private endpoint');
     $received = '';
     $curl = curl_init($url);
     curl_setopt_array($curl, [
@@ -426,7 +430,7 @@ function http_get(string $url, array $headers, int $timeoutSeconds, int $maxByte
     $error = curl_error($curl);
     curl_close($curl);
     if ($ok === false) {
-        throw new RuntimeException('GET to ' . (parse_url($url, PHP_URL_HOST) ?: 'an invalid URL') . " failed: $error");
+        throw new RuntimeException('GET to ' . (parse_url($url, PHP_URL_HOST) ?: 'an invalid URL') . " failed");
     }
     return [$status, $received];
 }

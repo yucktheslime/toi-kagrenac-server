@@ -6,19 +6,23 @@ require_once __DIR__ . '/../lib/app.php';
 // through a tunnel or proxy (Cloudflare Tunnel, Tailscale Funnel, any reverse proxy) is refused, while the game
 // API next to it (turn.php, event.php, ...) stays usable there with its bearer token. Set
 // 'dashboard_allow_proxied' => true in config/config.php only if you put your own login in front of it.
+$proxied = false;
 foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_CF_RAY', 'HTTP_TAILSCALE_FUNNEL_REQUEST', 'HTTP_X_FORWARDED_FOR', 'HTTP_FORWARDED', 'HTTP_X_REAL_IP'] as $proxyHeader) {
-    if (!empty($_SERVER[$proxyHeader])) {
-        $uiCfgPath = getenv('EXAMPLE_AI_CONFIG') ?: __DIR__ . '/../config/config.php';
-        $uiCfg = is_readable($uiCfgPath) ? (include $uiCfgPath) : [];
-        if (!is_array($uiCfg) || empty($uiCfg['dashboard_allow_proxied'])) {
-            http_response_code(403);
-            header('Content-Type: text/plain; charset=utf-8');
-            echo "The dashboard is only available on the PC that runs it (http://127.0.0.1:19000/...).\n";
-            exit;
-        }
-        break;
-    }
+    if (!empty($_SERVER[$proxyHeader])) { $proxied = true; break; }
 }
+$uiCfg = [];
+if ($proxied) {
+    $uiCfgPath = getenv('EXAMPLE_AI_CONFIG') ?: __DIR__ . '/../config/config.php';
+    $uiCfg = is_readable($uiCfgPath) ? (include $uiCfgPath) : [];
+}
+if (!toi_dashboard_allowed((string)($_SERVER['REMOTE_ADDR'] ?? ''), $proxied, is_array($uiCfg) ? $uiCfg : [])) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "Dashboard restricted to local access or an explicitly trusted, authenticated reverse proxy.\n";
+    exit;
+}
+unset($uiCfg);
+
 
 $uiBase = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/ui/index.php'), '/');
 if (basename($uiBase) === 'examples') {
@@ -27,6 +31,7 @@ if (basename($uiBase) === 'examples') {
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
 ini_set('display_errors', '0');
 session_name('example_ai_dashboard');
 session_start(['use_strict_mode' => true, 'cookie_httponly' => true,

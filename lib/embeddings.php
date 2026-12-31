@@ -104,7 +104,7 @@ function embed_texts(array $settings, array $texts): array
     if (!$texts || count($texts) > EMBEDDING_BATCH) {
         throw new EmbeddingError('bad_input');
     }
-    $texts = array_map(fn($text) => mb_substr((string)$text, 0, EMBEDDING_MAX_INPUT_CHARS), array_values($texts));
+    $texts = array_map(fn($text) => mb_substr(toi_redact((string)$text), 0, EMBEDDING_MAX_INPUT_CHARS), array_values($texts));
     $provider = $settings['provider'] ?? 'mock';
     if ($provider === 'mock') {
         return array_map(fn($text) => embedding_mock($text) ?? throw new EmbeddingError('no_words'), $texts);

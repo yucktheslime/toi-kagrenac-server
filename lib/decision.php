@@ -127,6 +127,7 @@ function decision_from_answer(mixed $answer, string $baselineId, array $candidat
 // so the key never follows a redirect and the game never waits long.
 function decision_post(string $url, array $headers, string $body): array
 {
+    if (!toi_secure_service_url($url)) throw new RuntimeException('Decision provider requires HTTPS or a trusted private endpoint');
     $received = '';
     $curl = curl_init($url);
     curl_setopt_array($curl, [

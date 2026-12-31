@@ -134,6 +134,7 @@ final class SpeechService
     // One synthesis. Returns [WAV bytes, audit detail] or [null, audit detail].
     public function synthesize(string $text): array
     {
+        $text = toi_redact($text);
         $tts = $this->tts;
         $provider = self::provider($tts);
         $timeout = (int)($tts['timeout_seconds'] ?? 30);
@@ -525,6 +526,7 @@ final class SpeechService
     // A small JSON GET with short timeouts; null on any problem. Logs nothing.
     private static function getJson(string $url, int $timeoutMs = 1500): mixed
     {
+        if (!toi_secure_service_url($url)) return null;
         $received = '';
         $curl = curl_init($url);
         curl_setopt_array($curl, [

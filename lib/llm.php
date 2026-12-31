@@ -244,6 +244,8 @@ function llm_chat(array $llm, array $messages, int $maxTokens): string
     if ($apiKey !== '' && $llm['mode'] !== 'dwemerllm') {
         $headers[] = "Authorization: Bearer $apiKey";
     }
+    foreach ($messages as &$message) if (is_string($message['content'] ?? null)) $message['content'] = toi_redact($message['content']);
+    unset($message);
     $body = json_encode(['model' => $model, 'messages' => $messages, 'max_tokens' => $maxTokens]);
 
     [$status, $response] = http_post($url, $headers, $body, (int)($llm['timeout_seconds'] ?? 30), 1000000);
@@ -252,7 +254,7 @@ function llm_chat(array $llm, array $messages, int $maxTokens): string
     if ($status !== 200 || !is_string($content)) {
         throw new RuntimeException("LLM returned HTTP $status without usable text");
     }
-    return $content;
+    return toi_redact($content);
 }
 
 // The actions whose actor is the NPC the request named: they get it as args.target_id.

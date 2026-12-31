@@ -286,6 +286,7 @@ function npc_voice_to_wav(string $bytes, string $format): array
 // Returns [ok, detail].
 function npc_voice_forward(string $base, string $name, string $wavPath): array
 {
+    if (!toi_secure_service_url($base)) return [false, 'Voice service requires HTTPS or a trusted private endpoint'];
     $curl = curl_init(rtrim($base, '/') . '/upload_sample');
     $received = '';
     curl_setopt_array($curl, [
