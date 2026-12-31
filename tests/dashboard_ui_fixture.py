@@ -97,8 +97,9 @@ try:
             except OSError: time.sleep(.1)
         # Authenticated native-compatible portrait endpoint, synthetic fixed pixels only.
         npc_id="v-12345678-1234-1234-1234-123456789abc"
-        def post_bio(pixels, auth=token, expected=200):
-            payload={"protocol":1,"npcs":[{"id":npc_id,"name":"Portrait fixture","role":"villager","bio":"Fixture", "portrait_rgb":pixels}]}
+        def post_bio(pixels, auth=token, expected=200, field='portrait_rgb', extras=None):
+            payload={"protocol":1,"npcs":[{"id":npc_id,"name":"Portrait fixture","role":"villager","bio":"Fixture", field:pixels}]}
+            if extras: payload['npcs'][0].update(extras)
             req=urllib.request.Request(base+"/npc_bio.php",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+auth})
             try:
                 with opener.open(req,timeout=15) as res: code=res.status; body=res.read()
@@ -116,6 +117,30 @@ try:
         check("portrait proxy refused",request("/ui/npc_portrait.php?npc_id="+npc_id,expected=403,headers={"X-Forwarded-For":"198.51.100.5"}))
         check("unsupported portrait clears only image",post_bio([])["portraits_changed"]==1 and sql("SELECT count(*) FROM ex_npc_bios WHERE npc_id='"+npc_id+"'")=="1")
         check("cleared portrait not served",request("/ui/npc_portrait.php?npc_id="+npc_id,expected=404))
+        pixels=[-1]+[0x112233]*1023
+        check("geometry requires API token",post_bio(pixels,auth="incorrect",expected=401,field="portrait_pixels"))
+        for bad in ([0]*1023,[0]*1025,[-2]*1024,[16777216]*1024,[1.1]*1024,[True]*1024,["1"]*1024):
+            check("reject geometry incorrect dimension/range/type",post_bio(bad,expected=400,field="portrait_pixels"))
+        check("geometry and legacy cannot coexist in upload",post_bio(pixels,expected=400,field="portrait_pixels",extras={"portrait_rgb":[0]*64}))
+        check("legacy portrait saved prior to geometry migration path",post_bio([0x123456]*64)["portraits_changed"]==1)
+        check("geometry replaces legacy exactly",post_bio(pixels,field="portrait_pixels")["portraits_changed"]==1
+            and sql("SELECT rgba_hex FROM ex_npc_portraits WHERE npc_id='"+npc_id+"'")=="00000000"+"112233ff"*1023
+            and sql("SELECT rgb_hex IS NULL FROM ex_npc_portraits WHERE npc_id='"+npc_id+"'")=="t")
+        check("geometry unchanged not rewritten",post_bio(pixels,field="portrait_pixels")["portraits_changed"]==0)
+        import struct,zlib
+        with opener.open(base+"/ui/npc_portrait.php?npc_id="+npc_id,timeout=10) as res:
+            image=res.read()
+            check("geometry dashboard response fixed RGBA PNG",res.headers["Content-Type"]=="image/png" and res.headers["Cache-Control"]=="no-store"
+                and struct.unpack(">IIBBBBB",image[16:29])==(32,32,8,6,0,0,0))
+            length=struct.unpack(">I",image[33:37])[0]
+            raw=zlib.decompress(image[41:41+length])
+            check("exact geometry transparent pixel and scanlines",raw==b"\0\0\0\0\0"+b"\x11\x22\x33\xff"*31+(b"\0"+b"\x11\x22\x33\xff"*32)*31)
+        check("geometry explicit clear retains bio",post_bio([],field="portrait_pixels")["portraits_changed"]==1
+            and sql("SELECT count(*) FROM ex_npc_bios WHERE npc_id='"+npc_id+"'")=="1")
+        check("geometry cleared PNG refused",request("/ui/npc_portrait.php?npc_id="+npc_id,expected=404))
+        check("legacy still accepts upload after geometry",post_bio([0x123456]*64)["portraits_changed"]==1)
+        check("legacy clear remains compatible",post_bio([])["portraits_changed"]==1)
+
         page=request("/ui/bulk_manage.php?kind=assignments&q=Match&gender=female")
         csrf=hidden(page,"csrf")
         check("voice page server count and pagination", 'All 42 matching' in page and 'Showing 1–40 of 42' in page and 'v-fixture-control' not in page)

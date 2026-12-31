@@ -1,7 +1,7 @@
 name: Kagrenac dashboard fixture
 on:
   push:
-    branches: ['rodwave/kagrenac-dashboard*','rodwave/kagrenac-mca-dashboard*','rodwave/kagrenac-integrations*']
+    branches: ['rodwave/kagrenac-dashboard*','rodwave/kagrenac-mca-dashboard*','rodwave/kagrenac-integrations*','rodwave/kagrenac-geometry-fixture']
   workflow_dispatch:
 permissions:
   contents: read
