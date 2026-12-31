@@ -156,6 +156,16 @@ require __DIR__ . '/tmpl/header.php';
             <label class="inline-check"><input type="radio" name="selection_mode" value="all"<?= $total > DASHBOARD_BULK_LIMIT?' disabled':'' ?>> All <?= $total ?> matching</label>
         </div>
         <?php if ($total > DASHBOARD_BULK_LIMIT): ?><p class="help">All matching is limited to <?= DASHBOARD_BULK_LIMIT ?> records per operation. Narrow the filter or select a page.</p><?php endif; ?>
+        <div class="mca-bulk-actions">
+            <label for="bulk-action">Action</label>
+            <select id="bulk-action" name="bulk_action">
+                <?php if ($kind==='assignments'): ?><option value="reset">Reset selected voices to automatic</option><option value="assign">Assign a named voice to selected NPCs</option>
+                <?php elseif ($kind==='profiles'): ?><option value="delete">Delete selected profiles</option>
+                <?php else: ?><option value="archive">Remove selected samples from local library (recoverable)</option><?php endif; ?>
+            </select>
+            <?php if ($kind==='assignments'): ?><label for="bulk-voice">Voice name (for assignment only)</label><input id="bulk-voice" name="voice" maxlength="64" placeholder="Provider speaker name" autocomplete="off"><?php endif; ?>
+            <button type="submit">Review selected records</button>
+        </div>
         <div class="table-wrap"><table class="mca-record-table">
             <thead><tr>
                 <th scope="col"><input type="checkbox" id="select-header" aria-label="Select all rows on this page"></th>
@@ -177,16 +187,6 @@ require __DIR__ . '/tmpl/header.php';
             </tr><?php endforeach; ?>
             </tbody>
         </table></div>
-        <div class="mca-bulk-actions">
-            <label for="bulk-action">Action</label>
-            <select id="bulk-action" name="bulk_action">
-                <?php if ($kind==='assignments'): ?><option value="reset">Reset selected voices to automatic</option><option value="assign">Assign a named voice to selected NPCs</option>
-                <?php elseif ($kind==='profiles'): ?><option value="delete">Delete selected profiles</option>
-                <?php else: ?><option value="archive">Remove selected samples from local library (recoverable)</option><?php endif; ?>
-            </select>
-            <?php if ($kind==='assignments'): ?><label for="bulk-voice">Voice name (for assignment only)</label><input id="bulk-voice" name="voice" maxlength="64" placeholder="Provider speaker name" autocomplete="off"><?php endif; ?>
-            <button type="submit">Review selected records</button>
-        </div>
     </form>
     <nav class="mca-paging" aria-label="Page navigation">Showing <?= ($page-1)*DASHBOARD_PAGE_SIZE+1 ?>–<?= min($page*DASHBOARD_PAGE_SIZE,$total) ?> of <?= $total ?> · Page <?= $page ?> / <?= $pages ?>
         <?php if($page>1): ?><a href="bulk_manage.php?<?= e(http_build_query($filters+['page'=>$page-1])) ?>">Previous</a><?php endif; ?>

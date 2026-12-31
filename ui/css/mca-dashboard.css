@@ -98,3 +98,13 @@ body.mca-dashboard {
 .mca-dashboard .mca-footer {color:#bdb5a2;text-align:center;font:12px/1.5 ui-monospace,monospace; padding:6px; border:1px solid #585b53;background:#292d28}
 @media(max-width:1050px){body.mca-dashboard{padding:9px!important}.mca-dashboard .mca-shell{grid-template-columns:155px minmax(0,1fr);gap:8px}.mca-dashboard .mca-sidebar a{font-size:13px;padding:8px 4px;gap:6px}.mca-dashboard .mca-record-table{min-width:710px}.mca-dashboard .table-wrap{overflow-x:auto}}
 @media(max-width:680px){.mca-dashboard .mca-shell{display:block;padding:6px}.mca-sidebar{border:0;border-bottom:1px solid #6e7064;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px 0 8px;margin-bottom:10px}.mca-sidebar h2{grid-column:1/-1}.mca-dashboard .mca-sidebar a{margin:0}.mca-banner-note{display:none}.mca-banner strong{font-size:17px}.mca-dashboard .mca-content{padding:2px 0}.mca-dashboard .mca-filter>div{min-width:0;flex:1 1 100px}.mca-dashboard .mca-filter>div:first-child{flex:1 1 100%}.mca-dashboard .config-navigation .tab-button{font-size:12px!important}}
+
+/* Keep bulk actions next to selection, and override older CHIM contrast rules on parchment. */
+.mca-dashboard .mca-parchment p,.mca-dashboard .mca-parchment .help,
+.mca-dashboard .mca-parchment summary,.mca-dashboard .mca-parchment li {color:#302b22!important}
+.mca-dashboard .mca-parchment code {color:#3e3324!important;background:#e6d8bb!important}
+.mca-dashboard .mca-content a:not(.tab-button):not(.button):not(.btn) {color:#efdaa9!important}
+.mca-dashboard .mca-parchment a:not(.tab-button):not(.button):not(.btn) {color:#5a482a!important}
+.mca-dashboard .mca-filter button[type=submit] {background:#464b42!important;border-color:#a9946f!important}
+.mca-dashboard .mca-record-table th {color:#e1cfad!important}
+.mca-dashboard .mca-bulk-actions {margin:0 0 10px;padding:8px;background:#393d36;border:1px solid #777b6d}
