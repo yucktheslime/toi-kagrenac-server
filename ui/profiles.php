@@ -184,6 +184,7 @@ $title = 'Profiles';
 $active = 'profiles';
 require __DIR__ . '/tmpl/header.php';
 ?>
+<p><a class="button" href="bulk_manage.php?kind=profiles">Search and bulk-manage profiles</a></p>
 <p class="chim-panel-intro">Saved to this server's database. A turn uses the NPC's assigned profile, else the default profile, else the config alone. Empty fields inherit the config (now: <?= e($inherited) ?>). Keys and URLs are never stored in profiles.</p>
 <?php if ($notice !== '' && $selected === ''): ?>
 <section class="chim-panel"><p class="notice" role="alert"><?= e($notice) ?></p></section>

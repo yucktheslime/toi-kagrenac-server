@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $config !== null && $db !== null) {
             } elseif (is_string($checked)) {
                 $message = $checked;
             } elseif (npc_voice_set($db, $npcId, $checked[0], $checked[1], $checked[2], 'operator')) {
-                header('Location: npc_voices.php?saved=npc#npc-' . rawurlencode($npcId), true, 303);
+                header('Location: npc_voices.php?saved=npc&npc=' . rawurlencode($npcId) . '#npc-' . rawurlencode($npcId), true, 303);
                 exit;
             } else {
                 $message = 'The voice could not be saved.';
@@ -111,6 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $config !== null && $db !== null) {
 
 $speakers = $config !== null ? SpeechService::speakerList($tts, true) : null;
 $npcs = $db !== null ? npc_voice_list($db) : [];
+$editId = $_GET['npc'] ?? '';
+if ($db !== null && is_string($editId) && preg_match('/^[A-Za-z0-9_.:-]{1,64}$/D',$editId) && !in_array($editId,array_column($npcs,'npc_id'),true)) {
+    $editRow = npc_voice_get($db,$editId);
+    if (is_array($editRow)) array_unshift($npcs,$editRow);
+}
 $samples = $db !== null ? npc_voice_samples($db) : [];
 $languages = ['' => 'Same as the Voice page'] + array_combine(NPC_VOICE_LANGUAGES, NPC_VOICE_LANGUAGES);
 $limit = npc_voices_upload_limit();
@@ -120,6 +125,7 @@ $active = 'npc_voices';
 require __DIR__ . '/tmpl/header.php';
 ?>
 <section class="chim-panel">
+    <p><a class="button" href="bulk_manage.php?kind=assignments">Search and bulk-manage NPC voices</a> <a class="button" href="bulk_manage.php?kind=samples">Manage local voice library</a></p>
     <p>Every NPC has its own voice: companions and MCA villagers alike. The first time an NPC speaks it gets a
         PocketTTS speaker no other NPC uses yet (a female or male one when the speaker names say so), and keeps it.
         Change any NPC's voice here, or in game with <code>/npc voice &lt;name&gt; &lt;speaker&gt;</code>.
@@ -208,7 +214,7 @@ require __DIR__ . '/tmpl/header.php';
     <?php endif; ?>
 </section>
 
-<section class="chim-panel">
+<section class="chim-panel" id="sample-uploads">
     <h2>Upload one voice sample</h2>
     <form method="post" enctype="multipart/form-data" class="narrow">
         <input type="hidden" name="csrf" value="<?= e($csrf) ?>">

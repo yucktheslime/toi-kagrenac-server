@@ -13,7 +13,7 @@ const BASELINE_ID = 'baseline-1';
 // Every migration this code needs, in order: exactly the sql/*.sql file names. To add one, add the
 // new sql/NNN_name.sql file and append its name here; the newest is always the last entry.
 const SCHEMA_MIGRATIONS = ['001_init', '002_npc_knowledge', '003_event_log', '004_game_events', '005_profiles',
-    '006_memory', '007_connector_calls', '008_game_bios', '009_memory_vectors', '010_plugins', '011_npc_voices'];
+    '006_memory', '007_connector_calls', '008_game_bios', '009_memory_vectors', '010_plugins', '011_npc_voices', '012_npc_portraits'];
 define('SCHEMA_VERSION', SCHEMA_MIGRATIONS[count(SCHEMA_MIGRATIONS) - 1]);
 // What to run when migrations are missing. The installer needs root and applies them.
 const MIGRATE_HINT = 'Run "sudo bash scripts/install.sh" inside WSL from the server folder.';
@@ -27,7 +27,7 @@ const SERVER_CAPABILITIES = ['turn', 'cancel', 'result', 'game_event', 'action_t
     'minime', 'txt2vec', 'plugins', 'npc_voices',
     // 0.3.9-toi: turns retry once when a reply repeats the NPC's last one, and recent events leave out the
     // NPC's own spoken lines (game context speaker_id) and lines already in its history.
-    'repeat_guard', 'spoken_event_scoping'];
+    'repeat_guard', 'spoken_event_scoping', 'mca_builtin_portraits'];
 
 // The request id of this HTTP request, once known: the caller's validated request_id or one
 // made by trace_start(). It is added to JSON replies, the X-Request-Id header and error log lines.

@@ -1,0 +1,100 @@
+/* Original MCA-inspired admin styling; no borrowed textures or external fonts.
+   Square bevels, charcoal panels, warm parchment, compact keyboard-friendly rows. */
+body.mca-dashboard {
+    --chim-accent:#c0a477; --chim-accent-bright:#edd7ae; --chim-accent-dark:#887150;
+    --chim-accent-soft:#494135; --chim-surface-1:#2a2d2b; --chim-surface-2:#353936;
+    --chim-text:#eee9de; --chim-text-muted:#c0baaf; color:#eee9de;
+    padding: 14px 16px 18px !important; margin: 0; min-width: 0;
+    background-color:#202420!important; background-image:linear-gradient(0deg,rgba(0,0,0,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.1) 1px,transparent 1px)!important;
+    background-size:24px 24px; font-family:system-ui, sans-serif!important; font-size:14px!important; line-height:1.45;
+}
+.mca-dashboard *, .mca-dashboard *::before,.mca-dashboard *::after {box-sizing:border-box}
+.mca-dashboard .mca-banner, .mca-dashboard .mca-shell, .mca-dashboard .mca-footer {
+    max-width:1600px; width:100%; margin:0 auto 10px;
+}
+.mca-dashboard .mca-banner {display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 14px; min-height:62px; background:#313431; border:2px solid #78786b;
+    box-shadow:inset 1px 1px #b8b09b,inset -2px -2px #171a17,0 2px #101310}
+.mca-dashboard .mca-banner a {display:flex; color:#e7d5b2 !important; align-items:center; text-decoration:none; gap:10px}
+.mca-banner strong {font-family:ui-monospace,monospace; letter-spacing:.24em; font-size:21px; display:block; line-height:1.2}
+.mca-banner small {display:block; color:#c0b4a0; font-size:12px; letter-spacing:.02em}
+.mca-banner-note {color:#d1c9b6; font:700 12px/1.4 ui-monospace,monospace; text-align:right}
+.mca-dashboard .mca-shell {display:grid; grid-template-columns:190px minmax(0,1fr); align-items:start; gap:12px;
+    padding:10px; background:#292c2b; border:2px solid #77786d;
+    box-shadow:inset 1px 1px #aaa690,inset -2px -2px #161916}
+.mca-sidebar {padding:8px 10px 16px 5px; border-right:1px solid #676b60; min-width:0; align-self:stretch}
+.mca-sidebar h2 {font:700 11px/1.3 ui-monospace,monospace; color:#c2b79b; margin:0 0 12px 5px; text-transform:uppercase}
+.mca-dashboard .mca-sidebar a {display:flex; gap:10px; align-items:center; color:#e3dfd3 !important;
+    padding:9px 10px; border:1px solid transparent; margin:3px 0; text-decoration:none; min-height:39px; font-size:14px}
+.mca-sidebar a span {color:#bea478; min-width:15px; font:700 16px/1 ui-monospace,monospace}
+.mca-dashboard .mca-sidebar a:hover,.mca-dashboard .mca-sidebar a:focus-visible,.mca-dashboard .mca-sidebar a.mca-current {
+    background:#474b47; border:1px solid #b2a082; box-shadow:inset 1px 1px #7c7b70,inset -1px -1px #1c1d1a; color:#f9edcd !important
+}
+.mca-dashboard .mca-content {width:100%; min-width:0; max-width:none; margin:0; padding:2px 4px 8px 0; color:#eee9dd}
+.mca-dashboard .mca-page-head {margin:0 0 10px; padding:0; border:0; background:none; box-shadow:none}
+.mca-dashboard h1 {font:700 24px/1.3 ui-monospace,monospace; color:#ebd6ab; text-shadow:1px 2px #101410; letter-spacing:.01em; margin:0 0 8px}
+.mca-dashboard h2,.mca-dashboard h3 {color:#e5d3ac; font-family:ui-monospace,monospace}
+.mca-dashboard .config-navigation {background:transparent!important; padding:0!important; margin:0 0 12px!important; border:none!important; box-shadow:none!important; max-width:none!important}
+.mca-dashboard .config-navigation .tab-groups {display:flex; flex-wrap:wrap; gap:6px}
+.mca-dashboard .config-navigation .tab-group {flex:0 1 auto; padding:0!important; border:0!important; background:none!important}
+.mca-dashboard .config-navigation .tab-group-label {display:none}
+.mca-dashboard .config-navigation .tab-buttons {gap:5px}
+.mca-dashboard .config-navigation .tab-button {font:600 13px/1.2 ui-monospace,monospace!important; letter-spacing:0; height:auto!important; min-height:36px!important; padding:8px 10px!important;
+    border:1px solid #818177!important; border-radius:0!important; background:#363a36!important; color:#f3eedf!important; box-shadow:inset 1px 1px #89897d,inset -1px -2px #171b17!important; white-space:normal!important}
+.mca-dashboard .config-navigation .tab-button.active,.mca-dashboard .config-navigation .tab-button:hover {background:#51564e!important; border-color:#b5a17d!important; color:#f8e9c5!important}
+.mca-dashboard .mca-parchment {background:#d6c8ac; color:#302b22; padding:12px 15px; margin:0 0 12px; border:2px solid #9d9076;
+    box-shadow:inset 1px 1px #eee0c2,inset -2px -2px #aa9b80}
+.mca-parchment strong {display:block; font:700 15px/1.4 ui-monospace,monospace; margin:0 0 4px}
+.mca-parchment p {margin:4px 0 7px}
+.mca-dashboard .mca-parchment a {color:#5a482a!important; font-weight:700; text-decoration:underline}
+.mca-dashboard .chim-panel, .mca-dashboard .widget, .mca-dashboard .connector-card, .mca-dashboard .llm-left {
+    background:#303431; color:#ece7da; border:1px solid #6b6e62; border-radius:0; box-shadow:inset 1px 1px #858579,inset -1px -1px #191c19
+}
+.mca-dashboard .chim-panel,.mca-dashboard .connector-card,.mca-dashboard .llm-left {padding:12px}
+.mca-dashboard .widget-header{background:#3b3e39;color:#e5d3ac;border-bottom:1px solid #6b6e62}
+.mca-dashboard a {color:#efdaa9}
+.mca-dashboard button:not(.navbar-brand),.mca-dashboard .button,.mca-dashboard input[type=submit] {
+    font:600 13px/1.35 ui-monospace,monospace!important; border:1px solid #777b70!important; background:#363a36!important; color:#f3eedf!important; border-radius:0!important;
+    padding:7px 11px!important; min-height:34px!important; box-shadow:inset 1px 1px #848574,inset -1px -2px #181d17!important; text-shadow:0 1px #111710; cursor:pointer
+}
+.mca-dashboard button:not(.navbar-brand):hover:not(:disabled),.mca-dashboard .button:hover {background:#52584f!important;border-color:#c9b58f!important}
+.mca-dashboard button.btn-danger {background:#513337!important;color:#ffd1cb!important;border-color:#aa7270!important}
+.mca-dashboard button:disabled {opacity:.6;cursor:not-allowed}
+.mca-dashboard input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]),.mca-dashboard select,.mca-dashboard textarea {
+    background:#1d211f!important; color:#efe8d7!important; border:1px solid #81816f!important; border-radius:0!important; min-width:0;
+    font:inherit!important; padding:7px 8px!important; box-shadow:inset 1px 1px #111410,inset -1px -1px #6b6f61!important
+}
+.mca-dashboard input[type=checkbox],.mca-dashboard input[type=radio] {accent-color:#a9946f; width:16px; height:16px; margin:0 4px 0 0!important; vertical-align:middle}
+.mca-dashboard :focus-visible {outline:2px solid #f0d69c!important;outline-offset:2px}
+.mca-dashboard table {border-collapse:separate; border-spacing:0 4px; width:100%}
+.mca-dashboard th {color:#e1cfad; font-size:12px; font-weight:700; border:none!important; padding:6px 8px; text-align:left}
+.mca-dashboard td {background:#353936!important; border-top:1px solid #76796e!important;border-bottom:1px solid #1a1c19!important; padding:8px!important; color:#ede8dc; vertical-align:middle}
+.mca-dashboard td:first-child{border-left:1px solid #76796e!important}
+.mca-dashboard td:last-child{border-right:1px solid #1a1c19!important}
+.mca-dashboard tr.mca-selected td {background:#4c5046!important; border-top-color:#a79b7d!important}
+.mca-dashboard td small {display:block;font-size:11px;color:#c1bcad; overflow-wrap:anywhere}
+.mca-dashboard .mca-filter,.mca-dashboard .mca-bulk-actions,.mca-dashboard .mca-selection-bar {display:flex;flex-wrap:wrap;gap:6px 10px;align-items:end;margin:0 0 10px}
+.mca-dashboard .mca-filter>div:first-child {flex:1 1 220px; min-width:0}
+.mca-dashboard .mca-filter>div input {width:100%}
+.mca-dashboard .mca-filter input,.mca-dashboard .mca-filter select,.mca-dashboard .mca-bulk-actions select,.mca-dashboard .mca-bulk-actions input {margin-bottom:0!important;min-height:35px}
+.mca-dashboard .mca-filter label,.mca-dashboard .mca-bulk-actions label {font-size:12px;color:#ccc4b4;margin:0 0 3px}
+.mca-dashboard .mca-selection-bar {background:#453e31;border:1px solid #9b8766;padding:7px;align-items:center;color:#ead6aa}
+.mca-dashboard .mca-selection-bar .inline-check {display:inline-flex;align-items:center;margin:0;font-size:13px}
+.mca-dashboard .mca-selection-bar button{min-height:30px!important;padding:4px 8px!important}
+.mca-dashboard #selection-count {font-weight:700; min-width:135px}
+.mca-dashboard .mca-bulk-actions{margin-top:10px;align-items:center}
+.mca-dashboard .mca-bulk-actions label{margin:0}
+.mca-dashboard .mca-paging{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:#d2cab8;font-size:13px}
+.mca-dashboard .mca-paging .help{margin:0}
+.mca-npc-label{display:flex;align-items:center;gap:9px;min-width:140px}
+.mca-portrait {position:relative;display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;background:#55483b;border:2px solid #aa9677;color:#f1ddbc;font:700 20px ui-monospace,monospace}
+.mca-portrait img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:contain;background:#38342b}
+.mca-dashboard .mca-reviewed-list{max-height:270px;overflow:auto;background:#222520;padding:10px 20px 10px 32px;border:1px solid #6e6c62}
+.mca-reviewed-list li{padding:4px}
+.mca-reviewed-list small{color:#c8c0ae}
+.mca-review-form {max-width:550px}
+.mca-review-form input[type=password] {display:block;max-width:100%;width:100%}
+.mca-dashboard .mca-review{border:2px solid #ad9671!important}
+.mca-dashboard .mca-footer {color:#bdb5a2;text-align:center;font:12px/1.5 ui-monospace,monospace; padding:6px; border:1px solid #585b53;background:#292d28}
+@media(max-width:1050px){body.mca-dashboard{padding:9px!important}.mca-dashboard .mca-shell{grid-template-columns:155px minmax(0,1fr);gap:8px}.mca-dashboard .mca-sidebar a{font-size:13px;padding:8px 4px;gap:6px}.mca-dashboard .mca-record-table{min-width:710px}.mca-dashboard .table-wrap{overflow-x:auto}}
+@media(max-width:680px){.mca-dashboard .mca-shell{display:block;padding:6px}.mca-sidebar{border:0;border-bottom:1px solid #6e7064;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px 0 8px;margin-bottom:10px}.mca-sidebar h2{grid-column:1/-1}.mca-dashboard .mca-sidebar a{margin:0}.mca-banner-note{display:none}.mca-banner strong{font-size:17px}.mca-dashboard .mca-content{padding:2px 0}.mca-dashboard .mca-filter>div{min-width:0;flex:1 1 100px}.mca-dashboard .mca-filter>div:first-child{flex:1 1 100%}.mca-dashboard .config-navigation .tab-button{font-size:12px!important}}

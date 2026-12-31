@@ -206,6 +206,25 @@ function npc_voice_ensure_samples_dir(): string|false
     return $dir;
 }
 
+// Serialize local voice library file changes (upload, resend, archive).
+// A short, bounded wait avoids blocking dashboard workers indefinitely.
+function npc_voice_library_lock(): mixed
+{
+    $dir = npc_voice_ensure_samples_dir();
+    if ($dir === false) return false;
+    $path = $dir . '/.library.lock';
+    if (is_link($path) || (file_exists($path) && !is_file($path))) return false;
+    $fp = @fopen($path, 'c');
+    if ($fp === false) return false;
+    @chmod($path,0600);
+    for ($i = 0; $i < 50; $i++) {
+        if (flock($fp, LOCK_EX | LOCK_NB)) return $fp;
+        usleep(100000);
+    }
+    fclose($fp);
+    return false;
+}
+
 // A voice name from a file name: 'Steve Smith.wav' -> 'Steve_Smith'. Null when nothing usable is left.
 function npc_voice_name_from_file(string $filename): ?string
 {
@@ -320,6 +339,14 @@ function npc_voice_forward(string $base, string $name, string $wavPath): array
 // ['file', 'name', 'ok', 'forwarded', 'detail'].
 function npc_voice_add_sample(?\PgSql\Connection $db, ?string $base, string $filename, string $bytes, ?string $name = null): array
 {
+    $lock = npc_voice_library_lock();
+    if ($lock === false) return ['file' => '', 'name' => '', 'ok' => false, 'forwarded' => false, 'detail' => 'Voice library is busy or unavailable.'];
+    try { return npc_voice_add_sample_locked($db,$base,$filename,$bytes,$name); }
+    finally { flock($lock,LOCK_UN); fclose($lock); }
+}
+
+function npc_voice_add_sample_locked(?\PgSql\Connection $db, ?string $base, string $filename, string $bytes, ?string $name = null): array
+{
     $result = ['file' => mb_substr(basename(str_replace('\\', '/', $filename)), 0, 200), 'name' => '', 'ok' => false, 'forwarded' => false, 'detail' => ''];
     $ext = npc_voice_extension($result['file']);
     if (!in_array($ext, NPC_VOICE_AUDIO_EXTENSIONS, true)) {
@@ -382,6 +409,14 @@ function npc_voice_add_sample(?\PgSql\Connection $db, ?string $base, string $fil
 
 // Sends a stored sample to PocketTTS again (for example after PocketTTS was reinstalled).
 function npc_voice_resend(?\PgSql\Connection $db, ?string $base, string $name): array
+{
+    $lock = npc_voice_library_lock();
+    if ($lock === false) return [false, 'Voice library is busy or unavailable.'];
+    try { return npc_voice_resend_locked($db,$base,$name); }
+    finally { flock($lock,LOCK_UN); fclose($lock); }
+}
+
+function npc_voice_resend_locked(?\PgSql\Connection $db, ?string $base, string $name): array
 {
     $path = npc_voice_samples_dir() . '/' . $name . '.wav';
     if (!preg_match(NPC_VOICE_SAMPLE_PATTERN, $name) || !is_file($path) || is_link($path)) {

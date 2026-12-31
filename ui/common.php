@@ -40,7 +40,10 @@ session_start(['use_strict_mode' => true, 'cookie_httponly' => true,
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(24));
 }
-$_SESSION = ['csrf' => $_SESSION['csrf']];
+if (!isset($_SESSION['bulk_review_key']) || !is_string($_SESSION['bulk_review_key'])) {
+    $_SESSION['bulk_review_key'] = bin2hex(random_bytes(32));
+}
+$_SESSION = ['csrf' => $_SESSION['csrf'], 'bulk_review_key' => $_SESSION['bulk_review_key']];
 $csrf = $_SESSION['csrf'];
 
 function e(mixed $value): string

@@ -1,0 +1,52 @@
+name: Kagrenac dashboard fixture
+on:
+  push:
+    branches: ['rodwave/kagrenac-dashboard*','rodwave/kagrenac-mca-dashboard*','rodwave/kagrenac-integrations*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  disposable-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture_admin
+          POSTGRES_PASSWORD: fixture_only_not_a_live_credential
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      TOI_DASHBOARD_FIXTURE: '1'
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: fixture_admin
+      PGPASSWORD: fixture_only_not_a_live_credential
+      TOI_DASHBOARD_SCREENSHOTS: '${{ runner.temp }}/dashboard-screenshots'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare disposable PHP and PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y php-cli php-pgsql php-mbstring php-curl php-zip postgresql-client
+      - name: Syntax checks
+        run: |
+          find ui lib scripts tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check ui/bulk_manage.js
+          node tests/dashboard_selection_test.js
+          php tests/npc_portraits_test.php
+      - name: Test exact dashboard entry points using isolated data
+        run: python3 tests/dashboard_ui_fixture.py
+      - name: Collect actual fixture screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kagrenac-dashboard-fixture-screenshots
+          path: ${{ runner.temp }}/dashboard-screenshots/*.png
+          if-no-files-found: ignore

@@ -1,30 +1,53 @@
 # Dashboard guide
 
-The dashboard uses plain PHP and the existing API, with presentation adapted from actual
-HerikaServer assets and templates. This page describes what it does, gives a guided tour,
+The dashboard uses plain PHP and the existing API; the MCA-inspired console uses original charcoal,
+beveled controls and parchment cards on top of the existing HerikaServer-based pages. This page describes what it does, gives a guided tour,
 and shows how to add pages. To add one, start with the blank, form or table page under
 `ui/examples/`. The form example saves nothing; the table uses labeled sample data.
 
 ## What the dashboard does
 
-Open `http://127.0.0.1:19000/custom-mods/KagrenacServer/` directly (a launcher install uses
-`http://127.0.0.1:19000/custom-mods/example-server/ui/`). This baseline dashboard has no
-login. Use localhost or a trusted network. There is no rate limiting.
+Open your existing installation's local Kagrenac dashboard. It intentionally fails closed
+outside loopback, unless an authenticated reverse proxy is explicitly configured and trusted.
+No API token is placed in links. Keep credentials out of search fields.
 
-- **Configuration**: Server settings (history length, known actions), LLM, Voice, NPC
-  selection, Memory settings and API keys save into the private `config/config.php` (see
-  [SETUP.md](SETUP.md#who-can-read-what) for the file ownership this needs). LLM, Voice and
-  NPC selection have explicit test buttons; Memory settings has an explicit Reindex button.
-  They run only when pressed and can call your provider. NPC bios and Profiles (under
-  **World & Behavior**) save to the database.
-- **Roleplay**: Conversation tester (choose a saved NPC or type an NPC ID and name, a
-  session and optional context, then talk over several exchanges; plus a game event test),
-  retained History, session Checkpoints (save, restore with confirmation, delete) and Memory
-  (one session's summary and diary, candidate facts to approve or reject, clear).
-- **Control Panel**: Logs (finished turns, cancels, checkpoint restores and log-only game
-  events), Connector calls (voice, NPC selection, embedding and memory calls), Diagnostics
-  (live readiness checks) and database-only Backups with a "verify restore" into a new
-  database.
+- **Overview:** database readiness and links to the main sections (no provider requests).
+- **NPC directory:** existing bios and lore editor.
+- **Voice & speech:** searchable, paginated NPC voice assignments, local uploaded audio library,
+  existing individual edits/uploads and provider settings. Local sample playback reads only a valid
+  stored WAV; it never generates speech or forwards audio to a service.
+- **Profiles:** search and bulk manage character profiles or open the original editor.
+- **Conversations and Memory:** conversation tester, history, checkpoints, memory journal and settings.
+- **AI & providers:** server settings, connectors, NPC selection, and optional advanced plugins.
+- **Security and Diagnostics:** API keys, backups and service logs.
+
+### Bulk management
+
+On Voice & speech or Profiles, use individual checkboxes, Shift-click to select a range, or
+select the current page. `All matching` selects records from the server-side search/filter,
+up to 250 records; narrow the filter if it matches more. Selection does not carry silently across
+page/filter changes. Keyboard Ctrl+A (table/selection area only) selects this page; Escape clears.
+
+Choose **Review selected records** before making any change. The review lists exact names/IDs,
+the action, and profile assignment impact. The server fixes and signs the exact reviewed selection
+for five minutes with a private session key. New matches are excluded, changed rows abort the
+entire operation, and the server token plus CSRF and explicit confirmation are required to apply.
+
+- **Reset voices** clears the selected voice/language/pitch overrides, not villagers, bios,
+  histories or WAVs. The NPC gets its normal automatic voice when it next speaks.
+- **Assign voice** uses a provider speaker name and keeps other language/pitch overrides.
+- **Delete profiles** removes the selected character profiles and their assignments; NPCs fall
+  back to the remaining default or server configuration, with their game identity and memories intact.
+- **Remove local samples** protects samples referenced by current NPCs, profiles or configured
+  pools/default voice. It moves WAVs into a private `config/voices/.removed/<batch>/` recovery
+  folder with a manifest and removes the local catalogue row. Existing provider copies stay;
+  the provider has no verified deletion endpoint here. Restore a recovery copy by uploading the
+  original WAV with its original name via Edit & upload. A failed move/transaction retains the
+  recovery copy and attempts to return moved files to their original paths.
+
+A locally stored sample can be played from the sample list, or from an assigned NPC row when its
+speaker corresponds to a stored sample. This is the sample WAV, not a fresh provider-generated line.
+Voice or profile list changes never remove a Minecraft entity.
 
 The tester calls the configured LLM (mock by default) and writes ordinary history. It
 displays actions without executing them. Changing the NPC or session, or pressing Cancel,
@@ -69,7 +92,7 @@ off). Each step names what you should see. The same flow from the console client
    `what is your profile?` on Conversation: `My profile is Scout persona.` Logs shows the
    profile on that turn's details.
 9. **Memory**: on Memory settings tick Enabled and Automatic notes, send two lines, then open
-   Roleplay > Memory for `dashboard-demo` / `npc_guide`: a labelled mock summary and diary.
+   Memory > Memory journal for `dashboard-demo` / `npc_guide`: a labelled mock summary and diary.
    Ask `what do you remember?` to see the summary reach the reply. Connector calls shows the
    memory call under the turn's request id.
 10. Pair the console client ([SETUP.md, "Connect them"](SETUP.md#3-connect-them)) and
@@ -88,6 +111,8 @@ ui/
   login.php               Compatibility redirect to the open dashboard
   index.php               Readiness on page load/manual refresh
   navigation.php          Top-level sections and grouped subpage links
+  bulk_manage.php         Search/paginate/review/confirm voice assignments, profiles and local samples
+  voice_sample.php        Local WAV playback (dashboard access only; DB hash checked)
   profiles.php            Saved profiles: prompt, optional model/mode/voice overrides, NPC assignment
   npc_bios.php            Saved NPC bios and knowledge facts with provenance (CSRF-checked POST forms)
   memory.php              One session's summary and diary, candidate facts to review, clear
