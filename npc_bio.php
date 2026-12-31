@@ -22,14 +22,24 @@ foreach ($npcs as $i => $npc) {
         fail(400, 'bad_request', "npcs[$i] must be an object.");
     }
     $id = require_id($npc['id'] ?? null, "npcs[$i].id");
-    // Only the server-authoritative MCA villager id, precisely 8x8 RGB integers.
+    // Only the server-authoritative MCA villager ID, fixed old or geometry format.
     // Validate the full batch before touching any stored bio or portrait.
+    if (array_key_exists('portrait_rgb', $npc) && array_key_exists('portrait_pixels', $npc)) {
+        fail(400, 'bad_request', "npcs[$i] must send one portrait format only.");
+    }
+    if (array_key_exists('portrait_pixels', $npc)) {
+        $rgba = npc_portrait_validate_geometry($npc['portrait_pixels']);
+        if (!npc_portrait_id($id) || $rgba === null) {
+            fail(400, 'bad_request', "npcs[$i].portrait_pixels must be 1024 RGB integers (-1 transparent) or an empty list for an MCA villager ID.");
+        }
+        $portraits[$id] = [null, $rgba];
+    }
     if (array_key_exists('portrait_rgb', $npc)) {
         $rgb = npc_portrait_validate($npc['portrait_rgb']);
         if (!npc_portrait_id($id) || $rgb === null) {
             fail(400, 'bad_request', "npcs[$i].portrait_rgb must be 64 RGB integers or an empty list for an MCA villager ID.");
         }
-        $portraits[$id] = $rgb;
+        $portraits[$id] = [$rgb, null];
     }
     $role = isset($npc['role']) && $npc['role'] !== '' ? require_text($npc['role'], "npcs[$i].role", 64) : '';
     $rows[$id] = [$id, require_text($npc['name'] ?? null, "npcs[$i].name", 64), $role,
@@ -58,13 +68,13 @@ foreach ($rows as $row) {
     }
     $id = $row[0];
     if (array_key_exists($id, $portraits)) {
-        $rgb = $portraits[$id];
-        $portrait = $rgb === ''
+        [$rgb, $rgba] = $portraits[$id];
+        $portrait = ($rgb === '' || $rgba === '')
             ? db_query($db, 'DELETE FROM ex_npc_portraits WHERE npc_id = $1', [$id])
             : db_query($db,
-                'INSERT INTO ex_npc_portraits (npc_id, rgb_hex) VALUES ($1, $2)
-                 ON CONFLICT (npc_id) DO UPDATE SET rgb_hex = $2, updated_at = now()
-                 WHERE ex_npc_portraits.rgb_hex IS DISTINCT FROM $2', [$id, $rgb]);
+                'INSERT INTO ex_npc_portraits (npc_id, rgb_hex, rgba_hex) VALUES ($1, $2, $3)
+                 ON CONFLICT (npc_id) DO UPDATE SET rgb_hex = $2, rgba_hex = $3, updated_at = now()
+                 WHERE (ex_npc_portraits.rgb_hex, ex_npc_portraits.rgba_hex) IS DISTINCT FROM ($2::text, $3::text)', [$id, $rgb, $rgba]);
         $portraitsChanged += pg_affected_rows($portrait);
     }
 }

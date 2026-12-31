@@ -26,12 +26,13 @@ $db = $config !== null ? ui_database($config) : null;
 if ($db === null || schema_problem($db) !== null) {
     portrait_unavailable();
 }
-$result = @pg_query_params($db, 'SELECT rgb_hex FROM ex_npc_portraits WHERE npc_id = $1', [$id]);
+$result = @pg_query_params($db, 'SELECT rgb_hex, rgba_hex FROM ex_npc_portraits WHERE npc_id = $1', [$id]);
 if ($result === false || pg_num_rows($result) !== 1) {
     portrait_unavailable();
 }
 $rgb = pg_fetch_result($result, 0, 0);
-$png = is_string($rgb) ? npc_portrait_png($rgb) : null;
+$rgba = pg_fetch_result($result, 0, 1);
+$png = is_string($rgba) ? npc_portrait_png_geometry($rgba) : (is_string($rgb) ? npc_portrait_png($rgb) : null);
 if ($png === null) {
     portrait_unavailable();
 }
